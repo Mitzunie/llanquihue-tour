@@ -10,22 +10,7 @@ public class RutaGastronomica extends ServicioTuristico {
     }
 
     @Override
-    public void mostrarInformacion() {
-        System.out.println(
-                "Ruta Gastronómica -> " +
-                        toString());
-    }
-
-    @Override
-    public void mostrarResumen() {
-        System.out.println("=== Ruta Gastronómica ===");
-        mostrarInformacion();
-    }
-
-    @Override
-    public String toString() {
-        return super.toString() +
-                " | Paradas: " +
-                numeroDeParadas;
+    public String mostrarResumen() {
+        return super.mostrarResumen() + " | Paradas: " + numeroDeParadas;
     }
 }

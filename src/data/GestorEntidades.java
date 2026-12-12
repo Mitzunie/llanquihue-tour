@@ -6,13 +6,12 @@ import model.ExcursionCultural;
 import model.PaseoLacustre;
 import model.Registrable;
 import model.RutaGastronomica;
-import model.ServicioTuristico;
 
-public class GestorServicios {
+public class GestorEntidades {
 
     private ArrayList<Registrable> entidades;
 
-    public GestorServicios() {
+    public GestorEntidades() {
 
         entidades = new ArrayList<>();
 
@@ -52,32 +51,21 @@ public class GestorServicios {
         entidades.add(entidad);
     }
 
-    // Devuelve toda la información para mostrarla en JOptionPane
     public String obtenerServicios() {
-
-        StringBuilder sb = new StringBuilder();
+        StringBuilder lista = new StringBuilder();
 
         for (Registrable entidad : entidades) {
-
             if (entidad instanceof RutaGastronomica) {
-                sb.append("Tipo: Ruta Gastronómica\n");
+                lista.append("Ruta gastronómica");
             } else if (entidad instanceof PaseoLacustre) {
-                sb.append("Tipo: Paseo Lacustre\n");
+                lista.append("Paseo lacustre");
             } else if (entidad instanceof ExcursionCultural) {
-                sb.append("Tipo: Excursión Cultural\n");
+                lista.append("Excursión cultural");
+            } else {
+                lista.append("Otro registro");
             }
-
-            if (entidad instanceof ServicioTuristico servicio) {
-                sb.append(servicio.toString()).append("\n\n");
-            }
+            lista.append(" - ").append(entidad.mostrarResumen()).append("\n\n");
         }
-
-        return sb.toString();
+        return lista.toString();
     }
-
-    // Se mantiene por compatibilidad con la Semana 7
-    public void mostrarServicios() {
-        System.out.println(obtenerServicios());
-    }
-
 }

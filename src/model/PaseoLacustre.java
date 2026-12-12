@@ -10,22 +10,7 @@ public class PaseoLacustre extends ServicioTuristico {
     }
 
     @Override
-    public void mostrarInformacion() {
-        System.out.println(
-                "Paseo Lacustre -> " +
-                        toString());
-    }
-
-    @Override
-    public void mostrarResumen() {
-        System.out.println("=== Paseo Lacustre ===");
-        mostrarInformacion();
-    }
-
-    @Override
-    public String toString() {
-        return super.toString() +
-                " | Embarcación: " +
-                tipoEmbarcacion;
+    public String mostrarResumen() {
+        return super.mostrarResumen() + " | Embarcación: " + tipoEmbarcacion;
     }
 }

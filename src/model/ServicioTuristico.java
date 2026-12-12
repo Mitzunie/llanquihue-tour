@@ -19,17 +19,16 @@ public class ServicioTuristico implements Registrable {
     }
 
     public void mostrarInformacion() {
-        System.out.println(toString());
+        System.out.println(mostrarResumen());
     }
 
     @Override
-    public void mostrarResumen() {
-        mostrarInformacion();
+    public String mostrarResumen() {
+        return nombre + " | Duración: " + duracionHoras + " h";
     }
 
     @Override
     public String toString() {
-        return "Servicio: " + nombre +
-                " | Duración: " + duracionHoras + " horas";
+        return mostrarResumen();
     }
 }
