@@ -10,39 +10,23 @@ import java.awt.*;
 
 public class Interfaz extends JPanel {
     private final GestorEntidades gestor = new GestorEntidades();
-    private final JComboBox<String> tipo = new JComboBox<>(new String[]{
-            "Ruta gastronómica", "Paseo lacustre", "Excursión cultural"
-    });
-    private final JTextField nombre = new JTextField();
-    private final JTextField horas = new JTextField();
-    private final JLabel etiqueta = new JLabel("Número de paradas");
-    private final JTextField detalle = new JTextField();
-    private final JTextArea lista = new JTextArea(16, 55);
-    private final JLabel mensaje = new JLabel(" ");
+    private final JTextArea lista = new JTextArea();
 
     public Interfaz() {
+        setPreferredSize(new Dimension(639, 463));
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-        JPanel formulario = new JPanel(new GridLayout(4, 2, 8, 6));
-        formulario.add(new JLabel("Tipo de servicio"));
-        formulario.add(tipo);
-        formulario.add(new JLabel("Nombre"));
-        formulario.add(nombre);
-        formulario.add(new JLabel("Duración en horas"));
-        formulario.add(horas);
-        formulario.add(etiqueta);
-        formulario.add(detalle);
+        JButton ruta = new JButton("Ruta gastronómica");
+        JButton paseo = new JButton("Paseo lacustre");
+        JButton excursion = new JButton("Excursión cultural");
 
-        JButton agregar = new JButton("Agregar servicio");
-        JPanel acciones = new JPanel(new BorderLayout());
-        acciones.add(mensaje, BorderLayout.CENTER);
-        acciones.add(agregar, BorderLayout.EAST);
-
-        JPanel entrada = new JPanel(new BorderLayout(8, 8));
-        entrada.add(formulario, BorderLayout.CENTER);
-        entrada.add(acciones, BorderLayout.SOUTH);
-        add(entrada, BorderLayout.NORTH);
+        JPanel botones = new JPanel(new GridLayout(1, 3, 8, 0));
+        botones.setBorder(BorderFactory.createTitledBorder("Agregar servicio"));
+        botones.add(ruta);
+        botones.add(paseo);
+        botones.add(excursion);
+        add(botones, BorderLayout.NORTH);
 
         lista.setEditable(false);
         lista.setLineWrap(true);
@@ -53,58 +37,56 @@ public class Interfaz extends JPanel {
         panelLista.setBorder(BorderFactory.createTitledBorder("Servicios registrados"));
         add(panelLista, BorderLayout.CENTER);
 
-        tipo.addActionListener(e -> cambiarTipo());
-        agregar.addActionListener(e -> agregarServicio());
+        ruta.addActionListener(e -> registrar("Ruta gastronómica", "Número de paradas"));
+        paseo.addActionListener(e -> registrar("Paseo lacustre", "Tipo de embarcación"));
+        excursion.addActionListener(e -> registrar("Excursión cultural", "Lugar histórico"));
     }
 
-    private void cambiarTipo() {
-        switch (tipo.getSelectedIndex()) {
-            case 0 -> etiqueta.setText("Número de paradas");
-            case 1 -> etiqueta.setText("Tipo de embarcación");
-            case 2 -> etiqueta.setText("Lugar histórico");
-        }
-        detalle.setText("");
-        mensaje.setText(" ");
-    }
+    // Los tres formularios comparten el nombre y la duración.
+    private void registrar(String tipo, String campo) {
+        JTextField nombre = new JTextField(18);
+        JTextField horas = new JTextField();
+        JTextField detalle = new JTextField();
+        Object[] formulario = {"Nombre", nombre, "Duración en horas", horas, campo, detalle};
+        String[] opciones = {"Guardar", "Cancelar"};
 
-    private void agregarServicio() {
-        String nombreServicio = nombre.getText().trim();
-        String dato = detalle.getText().trim();
-        if (nombreServicio.isEmpty() || dato.isEmpty()) {
-            mensaje.setText("Completa el nombre y el campo de detalle.");
-            return;
-        }
-
-        try {
-            int duracion = Integer.parseInt(horas.getText().trim());
-            if (duracion <= 0) {
-                mensaje.setText("La duración debe ser mayor que cero.");
-                return;
+        while (JOptionPane.showOptionDialog(this, formulario, tipo,
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                null, opciones, opciones[0]) == 0) {
+            String servicio = nombre.getText().trim();
+            String dato = detalle.getText().trim();
+            if (servicio.isEmpty() || dato.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Completa todos los campos.");
+                continue;
             }
 
-            switch (tipo.getSelectedIndex()) {
-                case 0 -> {
-                    int paradas = Integer.parseInt(dato);
-                    if (paradas <= 0) {
-                        mensaje.setText("Ingresa al menos una parada.");
-                        return;
-                    }
-                    gestor.agregarEntidad(new RutaGastronomica(nombreServicio, duracion, paradas));
+            try {
+                int duracion = Integer.parseInt(horas.getText().trim());
+                if (duracion <= 0) {
+                    JOptionPane.showMessageDialog(this, "La duración debe ser mayor que cero.");
+                    continue;
                 }
-                case 1 -> gestor.agregarEntidad(new PaseoLacustre(nombreServicio, duracion, dato));
-                case 2 -> gestor.agregarEntidad(new ExcursionCultural(nombreServicio, duracion, dato));
+
+                switch (tipo) {
+                    case "Ruta gastronómica" -> {
+                        int paradas = Integer.parseInt(dato);
+                        if (paradas <= 0) {
+                            JOptionPane.showMessageDialog(this, "Ingresa al menos una parada.");
+                            continue;
+                        }
+                        gestor.agregarEntidad(new RutaGastronomica(servicio, duracion, paradas));
+                    }
+                    case "Paseo lacustre" -> gestor.agregarEntidad(new PaseoLacustre(servicio, duracion, dato));
+                    case "Excursión cultural" -> gestor.agregarEntidad(new ExcursionCultural(servicio, duracion, dato));
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(this, "Usa números enteros para las horas y las paradas.");
+                continue;
             }
-        } catch (NumberFormatException e) {
-            mensaje.setText("Usa números enteros para las horas y las paradas.");
+
+            lista.setText(gestor.obtenerServicios());
+            lista.setCaretPosition(lista.getDocument().getLength());
             return;
         }
-
-        lista.setText(gestor.obtenerServicios());
-        lista.setCaretPosition(lista.getDocument().getLength());
-        nombre.setText("");
-        horas.setText("");
-        detalle.setText("");
-        mensaje.setText("Servicio agregado.");
-        nombre.requestFocusInWindow();
     }
 }
