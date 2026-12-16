@@ -6,30 +6,24 @@ public class ExcursionCultural extends ServicioTuristico {
 
     public ExcursionCultural(String nombre, int duracionHoras, String lugarHistorico) {
         super(nombre, duracionHoras);
-        this.lugarHistorico = lugarHistorico;
+        setLugarHistorico(lugarHistorico);
     }
 
     public String getLugarHistorico() {
         return lugarHistorico;
     }
 
-    @Override
-    public void mostrarInformacion() {
-        System.out.println(
-                "Excursión Cultural -> " +
-                        toString());
+    public void setLugarHistorico(String lugarHistorico) {
+        this.lugarHistorico = Validacion.texto(lugarHistorico);
     }
 
     @Override
-    public void mostrarResumen() {
-        System.out.println("=== Excursión Cultural ===");
-        mostrarInformacion();
+    public String getTipo() {
+        return "Excursión cultural";
     }
 
     @Override
-    public String toString() {
-        return super.toString() +
-                " | Lugar histórico: " +
-                lugarHistorico;
+    public String mostrarResumen() {
+        return super.mostrarResumen() + " | Lugar histórico: " + lugarHistorico;
     }
 }

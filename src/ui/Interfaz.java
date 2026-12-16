@@ -1,196 +1,133 @@
 package ui;
 
-import javax.swing.JOptionPane;
-
 import data.GestorServicios;
+import java.io.IOException;
+import model.ServicioTuristico;
+import model.DatoInvalidoException;
 import model.ExcursionCultural;
 import model.PaseoLacustre;
 import model.RutaGastronomica;
-import model.ServicioTuristico;
 
-public class Interfaz {
+import javax.swing.*;
+import java.awt.*;
 
-    private GestorServicios gestor;
+public class Interfaz extends JPanel {
+    private final GestorServicios gestor = new GestorServicios();
+    private final JTextArea lista = new JTextArea();
 
     public Interfaz() {
-        gestor = new GestorServicios();
+        setPreferredSize(new Dimension(639, 463));
+        setLayout(new BorderLayout(8, 8));
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JButton ruta = new JButton("Ruta gastronómica");
+        JButton paseo = new JButton("Paseo lacustre");
+        JButton excursion = new JButton("Excursión cultural");
+
+        JPanel botones = new JPanel(new GridLayout(1, 3, 8, 0));
+        botones.setBorder(BorderFactory.createTitledBorder("Agregar servicio"));
+        botones.add(ruta);
+        botones.add(paseo);
+        botones.add(excursion);
+        add(botones, BorderLayout.NORTH);
+
+        lista.setEditable(false);
+        lista.setLineWrap(true);
+        lista.setWrapStyleWord(true);
+        JScrollPane panelLista = new JScrollPane(lista);
+        panelLista.setBorder(BorderFactory.createTitledBorder("Servicios registrados"));
+        add(panelLista, BorderLayout.CENTER);
+
+        JButton buscar = new JButton("Buscar");
+        JButton filtrar = new JButton("Filtrar por tipo");
+        JButton todos = new JButton("Ver todos");
+        JButton recargar = new JButton("Recargar");
+        JPanel acciones = new JPanel(new GridLayout(1, 4, 8, 0));
+        acciones.add(buscar);
+        acciones.add(filtrar);
+        acciones.add(todos);
+        acciones.add(recargar);
+        add(acciones, BorderLayout.SOUTH);
+
+        buscar.addActionListener(e -> buscar());
+        filtrar.addActionListener(e -> filtrar());
+        todos.addActionListener(e -> mostrar(gestor.obtenerServicios()));
+        recargar.addActionListener(e -> recargar());
+        recargar();
+
+        ruta.addActionListener(e -> registrar("Ruta gastronómica", "Número de paradas"));
+        paseo.addActionListener(e -> registrar("Paseo lacustre", "Tipo de embarcación"));
+        excursion.addActionListener(e -> registrar("Excursión cultural", "Lugar histórico"));
     }
 
-    public void iniciar() {
+    private void mostrar(String texto) {
+        lista.setText(texto);
+        lista.setCaretPosition(0);
+    }
 
-        int opcion = 0;
+    private void recargar() {
+        try {
+            gestor.recargarServicios();
+            mostrar(gestor.obtenerServicios());
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "No se pudo cargar el archivo. " + e.getMessage());
+        }
+    }
 
-        do {
+    private void buscar() {
+        String nombre = JOptionPane.showInputDialog(this, "Nombre del servicio");
+        if (nombre != null) {
+            mostrar(gestor.obtenerServicios(nombre.trim(), ""));
+        }
+    }
 
+    private void filtrar() {
+        String[] tipos = {"Ruta gastronómica", "Paseo lacustre", "Excursión cultural"};
+        int opcion = JOptionPane.showOptionDialog(this, "Elige un tipo de servicio", "Filtrar",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, tipos, tipos[0]);
+        if (opcion >= 0) {
+            mostrar(gestor.obtenerServicios("", tipos[opcion]));
+        }
+    }
+
+    // Los tres formularios comparten el nombre y la duración.
+    private void registrar(String tipo, String campo) {
+        JTextField nombre = new JTextField(18);
+        JTextField horas = new JTextField();
+        JTextField detalle = new JTextField();
+        JTextField guia = new JTextField();
+        JTextField telefono = new JTextField();
+        Object[] formulario = {"Nombre", nombre, "Duración en horas", horas, campo, detalle,
+                "Nombre del guía (opcional)", guia, "Teléfono del guía", telefono};
+        String[] opciones = {"Guardar", "Cancelar"};
+
+        while (JOptionPane.showOptionDialog(this, formulario, tipo,
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                null, opciones, opciones[0]) == 0) {
+            String servicio = nombre.getText().trim();
+            String dato = detalle.getText().trim();
             try {
-
-                String menu = """
-                        LLANQUIHUE TOUR
-
-                        1. Agregar Ruta Gastronómica
-                        2. Agregar Paseo Lacustre
-                        3. Agregar Excursión Cultural
-                        4. Buscar Servicio
-                        5. Mostrar Servicios
-                        6. Recargar Archivo
-                        7. Salir
-                        """;
-
-                String entrada = JOptionPane.showInputDialog(menu);
-
-                if (entrada == null) {
-                    break;
+                int duracion = Integer.parseInt(horas.getText().trim());
+                ServicioTuristico nuevo = switch (tipo) {
+                    case "Ruta gastronómica" -> new RutaGastronomica(servicio, duracion, Integer.parseInt(dato));
+                    case "Paseo lacustre" -> new PaseoLacustre(servicio, duracion, dato);
+                    default -> new ExcursionCultural(servicio, duracion, dato);
+                };
+                if (!guia.getText().isBlank() || !telefono.getText().isBlank()) {
+                    nuevo.setGuia(guia.getText(), telefono.getText());
                 }
-
-                opcion = Integer.parseInt(entrada);
-
-                switch (opcion) {
-
-                    case 1 -> agregarRuta();
-
-                    case 2 -> agregarPaseo();
-
-                    case 3 -> agregarExcursion();
-
-                    case 4 -> buscarServicio();
-
-                    case 5 -> JOptionPane.showMessageDialog(
-                            null,
-                            gestor.obtenerServicios());
-
-                    case 6 -> {
-                        gestor.recargarServicios();
-                        JOptionPane.showMessageDialog(
-                                null,
-                                "Servicios recargados correctamente.");
-                    }
-
-                    case 7 -> JOptionPane.showMessageDialog(
-                            null,
-                            "Gracias por utilizar Llanquihue Tour.");
-
-                    default -> JOptionPane.showMessageDialog(
-                            null,
-                            "Opción inválida.");
-
-                }
-
+                gestor.agregarEntidad(nuevo);
+                mostrar(gestor.obtenerServicios());
+                lista.setCaretPosition(lista.getDocument().getLength());
+                return;
             } catch (NumberFormatException e) {
-
-                JOptionPane.showMessageDialog(
-                        null,
-                        "Debe ingresar un número válido.");
-
+                JOptionPane.showMessageDialog(this, "Usa números enteros para las horas y las paradas.");
+            } catch (DatoInvalidoException e) {
+                JOptionPane.showMessageDialog(this, e.getMessage());
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, "No se pudo guardar en servicios.txt.");
+                return;
             }
-
-        } while (opcion != 7);
-
-    }
-
-    private void agregarRuta() {
-
-        try {
-
-            String nombre = JOptionPane.showInputDialog("Nombre de la ruta:");
-            int horas = Integer.parseInt(
-                    JOptionPane.showInputDialog("Duración (horas):"));
-            int paradas = Integer.parseInt(
-                    JOptionPane.showInputDialog("Número de paradas:"));
-
-            gestor.agregarEntidad(
-                    new RutaGastronomica(nombre, horas, paradas));
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Ruta agregada correctamente.");
-
-        } catch (NumberFormatException e) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Debe ingresar valores numéricos válidos.");
-
         }
-
     }
-
-    private void agregarPaseo() {
-
-        try {
-
-            String nombre = JOptionPane.showInputDialog("Nombre del paseo:");
-            int horas = Integer.parseInt(
-                    JOptionPane.showInputDialog("Duración (horas):"));
-            String embarcacion = JOptionPane.showInputDialog("Tipo de embarcación:");
-
-            gestor.agregarEntidad(
-                    new PaseoLacustre(nombre, horas, embarcacion));
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Paseo agregado correctamente.");
-
-        } catch (NumberFormatException e) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Debe ingresar valores numéricos válidos.");
-
-        }
-
-    }
-
-    private void agregarExcursion() {
-
-        try {
-
-            String nombre = JOptionPane.showInputDialog("Nombre de la excursión:");
-            int horas = Integer.parseInt(
-                    JOptionPane.showInputDialog("Duración (horas):"));
-            String lugar = JOptionPane.showInputDialog("Lugar histórico:");
-
-            gestor.agregarEntidad(
-                    new ExcursionCultural(nombre, horas, lugar));
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Excursión agregada correctamente.");
-
-        } catch (NumberFormatException e) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Debe ingresar valores numéricos válidos.");
-
-        }
-
-    }
-
-    private void buscarServicio() {
-
-        String nombre = JOptionPane.showInputDialog(
-                "Ingrese el nombre del servicio:");
-
-        if (nombre == null || nombre.isBlank()) {
-            return;
-        }
-
-        ServicioTuristico servicio = gestor.buscarServicio(nombre);
-
-        if (servicio != null) {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    servicio.toString());
-
-        } else {
-
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Servicio no encontrado.");
-
-        }
-
-    }
-
 }

@@ -6,30 +6,24 @@ public class PaseoLacustre extends ServicioTuristico {
 
     public PaseoLacustre(String nombre, int duracionHoras, String tipoEmbarcacion) {
         super(nombre, duracionHoras);
-        this.tipoEmbarcacion = tipoEmbarcacion;
+        setTipoEmbarcacion(tipoEmbarcacion);
     }
 
     public String getTipoEmbarcacion() {
         return tipoEmbarcacion;
     }
 
-    @Override
-    public void mostrarInformacion() {
-        System.out.println(
-                "Paseo Lacustre -> " +
-                        toString());
+    public void setTipoEmbarcacion(String tipoEmbarcacion) {
+        this.tipoEmbarcacion = Validacion.texto(tipoEmbarcacion);
     }
 
     @Override
-    public void mostrarResumen() {
-        System.out.println("=== Paseo Lacustre ===");
-        mostrarInformacion();
+    public String getTipo() {
+        return "Paseo lacustre";
     }
 
     @Override
-    public String toString() {
-        return super.toString() +
-                " | Embarcación: " +
-                tipoEmbarcacion;
+    public String mostrarResumen() {
+        return super.mostrarResumen() + " | Embarcación: " + tipoEmbarcacion;
     }
 }

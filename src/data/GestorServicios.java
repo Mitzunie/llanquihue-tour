@@ -1,82 +1,37 @@
 package data;
 
+import model.Registrable;
+import model.ServicioTuristico;
+import java.io.IOException;
 import java.util.ArrayList;
 
-import model.ExcursionCultural;
-import model.PaseoLacustre;
-import model.Registrable;
-import model.RutaGastronomica;
-import model.ServicioTuristico;
-
 public class GestorServicios {
+    private ArrayList<Registrable> servicios = new ArrayList<>();
 
-    private ArrayList<Registrable> entidades;
-
-    public GestorServicios() {
-        recargarServicios();
+    public void recargarServicios() throws IOException {
+        servicios = new LectorArchivo().cargarServicios();
     }
 
-    public void agregarEntidad(Registrable entidad) {
-
-        entidades.add(entidad);
-
-        EscrituraArchivo escritor = new EscrituraArchivo();
-        escritor.guardarServicio(entidad);
-
-    }
-
-    public ServicioTuristico buscarServicio(String nombre) {
-
-        for (Registrable entidad : entidades) {
-
-            if (entidad instanceof ServicioTuristico servicio) {
-
-                if (servicio.getNombre().equalsIgnoreCase(nombre)) {
-                    return servicio;
-                }
-
-            }
-
-        }
-
-        return null;
-
+    public void agregarEntidad(ServicioTuristico servicio) throws IOException {
+        // Solo se actualiza la lista si se pudo guardar el servicio.
+        new EscrituraArchivo().guardarServicio(servicio);
+        servicios.add(servicio);
     }
 
     public String obtenerServicios() {
+        return obtenerServicios("", "");
+    }
 
-        StringBuilder sb = new StringBuilder();
-
-        for (Registrable entidad : entidades) {
-
-            if (entidad instanceof RutaGastronomica) {
-                sb.append("Tipo: Ruta Gastronómica\n");
-            } else if (entidad instanceof PaseoLacustre) {
-                sb.append("Tipo: Paseo Lacustre\n");
-            } else if (entidad instanceof ExcursionCultural) {
-                sb.append("Tipo: Excursión Cultural\n");
+    public String obtenerServicios(String nombre, String tipo) {
+        StringBuilder lista = new StringBuilder();
+        for (Registrable registro : servicios) {
+            if (registro instanceof ServicioTuristico servicio) {
+                boolean coincide = servicio.getNombre().toLowerCase().contains(nombre.toLowerCase());
+                if (coincide && (tipo.isEmpty() || tipo.equals(servicio.getTipo()))) {
+                    lista.append(registro.mostrarResumen()).append("\n\n");
+                }
             }
-
-            if (entidad instanceof ServicioTuristico servicio) {
-                sb.append(servicio.toString()).append("\n\n");
-            }
-
         }
-
-        return sb.toString();
-
+        return lista.isEmpty() ? "No se encontraron servicios." : lista.toString();
     }
-
-    public void mostrarServicios() {
-        System.out.println(obtenerServicios());
-    }
-
-    public void recargarServicios() {
-
-        LectorArchivo lector = new LectorArchivo();
-
-        entidades = lector.cargarServicios();
-
-    }
-
 }

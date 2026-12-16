@@ -6,30 +6,27 @@ public class RutaGastronomica extends ServicioTuristico {
 
     public RutaGastronomica(String nombre, int duracionHoras, int numeroDeParadas) {
         super(nombre, duracionHoras);
-        this.numeroDeParadas = numeroDeParadas;
+        setNumeroDeParadas(numeroDeParadas);
     }
 
     public int getNumeroDeParadas() {
         return numeroDeParadas;
     }
 
-    @Override
-    public void mostrarInformacion() {
-        System.out.println(
-                "Ruta Gastronómica -> " +
-                        toString());
+    public void setNumeroDeParadas(int numeroDeParadas) {
+        if (numeroDeParadas <= 0) {
+            throw new DatoInvalidoException("Ingresa al menos una parada.");
+        }
+        this.numeroDeParadas = numeroDeParadas;
     }
 
     @Override
-    public void mostrarResumen() {
-        System.out.println("=== Ruta Gastronómica ===");
-        mostrarInformacion();
+    public String getTipo() {
+        return "Ruta gastronómica";
     }
 
     @Override
-    public String toString() {
-        return super.toString() +
-                " | Paradas: " +
-                numeroDeParadas;
+    public String mostrarResumen() {
+        return super.mostrarResumen() + " | Paradas: " + numeroDeParadas;
     }
 }

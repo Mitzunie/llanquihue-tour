@@ -1,23 +1,13 @@
 package model;
 
-/*
-*         Se deja para mantener continuidad con semanas anteriores
-*             Esto para evitar confusiones, actualmente no se
-*                           Encuentra en uso.
-*/
-
-
 public class Guia {
 
     private String nombre;
     private String telefono;
 
-    public Guia() {
-    }
-
     public Guia(String nombre, String telefono) {
-        this.nombre = nombre;
-        this.telefono = telefono;
+        setNombre(nombre);
+        setTelefono(telefono);
     }
 
     public String getNombre() {
@@ -25,7 +15,7 @@ public class Guia {
     }
 
     public void setNombre(String nombre) {
-        this.nombre = nombre;
+        this.nombre = Validacion.texto(nombre);
     }
 
     public String getTelefono() {
@@ -33,6 +23,10 @@ public class Guia {
     }
 
     public void setTelefono(String telefono) {
+        telefono = Validacion.texto(telefono);
+        if (!telefono.replace(" ", "").matches("[+]?[0-9]{7,15}")) {
+            throw new DatoInvalidoException("Ingresa un teléfono de 7 a 15 dígitos.");
+        }
         this.telefono = telefono;
     }
 
