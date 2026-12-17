@@ -8,7 +8,7 @@ import java.util.ArrayList;
 public class GestorServicios {
     private ArrayList<Registrable> servicios = new ArrayList<>();
 
-    public void recargarServicios() throws IOException {
+    public void cargarServicios() throws IOException {
         servicios = new LectorArchivo().cargarServicios();
     }
 

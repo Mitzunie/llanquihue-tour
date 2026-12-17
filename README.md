@@ -22,7 +22,7 @@ git clone --branch semana9 --single-branch https://github.com/Mitzunie/llanquihu
 - Si quieres asignar un guía, completa su nombre y teléfono. Puedes dejar ambos campos vacíos.
 - **Buscar** muestra los servicios cuyo nombre contiene el texto escrito.
 - **Filtrar por tipo** muestra solo la categoría elegida. **Ver todos** recupera la lista completa.
-- **Recargar** vuelve a leer el archivo.
+- Al abrir el programa, se cargan automáticamente los servicios desde el archivo de texto.
 
 ## Clases principales
 

@@ -41,19 +41,16 @@ public class Interfaz extends JPanel {
         JButton buscar = new JButton("Buscar");
         JButton filtrar = new JButton("Filtrar por tipo");
         JButton todos = new JButton("Ver todos");
-        JButton recargar = new JButton("Recargar");
-        JPanel acciones = new JPanel(new GridLayout(1, 4, 8, 0));
+        JPanel acciones = new JPanel(new GridLayout(1, 3, 8, 0));
         acciones.add(buscar);
         acciones.add(filtrar);
         acciones.add(todos);
-        acciones.add(recargar);
         add(acciones, BorderLayout.SOUTH);
 
         buscar.addActionListener(e -> buscar());
         filtrar.addActionListener(e -> filtrar());
         todos.addActionListener(e -> mostrar(gestor.obtenerServicios()));
-        recargar.addActionListener(e -> recargar());
-        recargar();
+        cargarServicios();
 
         ruta.addActionListener(e -> registrar("Ruta gastronómica", "Número de paradas"));
         paseo.addActionListener(e -> registrar("Paseo lacustre", "Tipo de embarcación"));
@@ -65,9 +62,9 @@ public class Interfaz extends JPanel {
         lista.setCaretPosition(0);
     }
 
-    private void recargar() {
+    private void cargarServicios() {
         try {
-            gestor.recargarServicios();
+            gestor.cargarServicios();
             mostrar(gestor.obtenerServicios());
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this, "No se pudo cargar el archivo. " + e.getMessage());
