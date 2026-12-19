@@ -1,5 +1,7 @@
 package model;
 
+import model.Validacion.DatoInvalidoException;
+
 public class RutaGastronomica extends ServicioTuristico {
 
     private int numeroDeParadas;

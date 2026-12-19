@@ -3,7 +3,7 @@ package ui;
 import data.GestorServicios;
 import java.io.IOException;
 import model.ServicioTuristico;
-import model.DatoInvalidoException;
+import model.Validacion.DatoInvalidoException;
 
 import javax.swing.*;
 import java.awt.*;
@@ -90,9 +90,8 @@ public class Interfaz extends JPanel {
         JTextField horas = new JTextField();
         JTextField detalle = new JTextField();
         JTextField guia = new JTextField();
-        JTextField telefono = new JTextField();
         Object[] formulario = {"Nombre", nombre, "Duración en horas", horas, campo, detalle,
-                "Nombre del guía (opcional)", guia, "Teléfono del guía", telefono};
+                "Nombre del guía (opcional)", guia};
         String[] opciones = {"Guardar", "Cancelar"};
 
         while (JOptionPane.showOptionDialog(this, formulario, titulo,
@@ -103,8 +102,8 @@ public class Interfaz extends JPanel {
             try {
                 int duracion = Integer.parseInt(horas.getText().trim());
                 ServicioTuristico nuevo = ServicioTuristico.crear(tipo, servicio, duracion, dato);
-                if (!guia.getText().isBlank() || !telefono.getText().isBlank()) {
-                    nuevo.setGuia(guia.getText(), telefono.getText());
+                if (!guia.getText().isBlank()) {
+                    nuevo.setGuia(guia.getText());
                 }
                 gestor.agregarEntidad(nuevo);
                 mostrar(gestor.obtenerServicios());

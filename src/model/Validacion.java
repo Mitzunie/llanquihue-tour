@@ -1,6 +1,12 @@
 package model;
 
 public class Validacion {
+    public static class DatoInvalidoException extends IllegalArgumentException {
+        public DatoInvalidoException(String mensaje) {
+            super(mensaje);
+        }
+    }
+
     public static String texto(String valor) {
         if (valor == null || valor.isBlank()) {
             throw new DatoInvalidoException("Completa todos los campos.");

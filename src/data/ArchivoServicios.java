@@ -1,5 +1,7 @@
 package data;
 
+import model.Validacion.DatoInvalidoException;
+
 import model.*;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -28,15 +30,15 @@ public class ArchivoServicios {
 
     private ServicioTuristico convertir(String linea) {
         String[] datos = linea.split(";", -1);
-        // Los servicios antiguos tienen cuatro campos y los que incluyen guía tienen seis.
-        if (datos.length != 4 && datos.length != 6) {
+        // Los registros anteriores pueden tener un sexto campo.
+        if (datos.length < 4 || datos.length > 6) {
             throw new DatoInvalidoException("Registro incompleto.");
         }
         String tipo = datos[0].trim().toUpperCase();
         int horas = Integer.parseInt(datos[2].trim());
         ServicioTuristico servicio = ServicioTuristico.crear(tipo, datos[1], horas, datos[3].trim());
-        if (datos.length == 6) {
-            servicio.setGuia(datos[4], datos[5]);
+        if (datos.length >= 5) {
+            servicio.setGuia(datos[4]);
         }
         return servicio;
     }
@@ -56,7 +58,7 @@ public class ArchivoServicios {
 
         Guia guia = servicio.getGuia();
         if (guia != null) {
-            linea += ";" + guia.getNombre() + ";" + guia.getTelefono();
+            linea += ";" + guia.getNombre();
         }
 
         String contenido = Files.readString(ARCHIVO);

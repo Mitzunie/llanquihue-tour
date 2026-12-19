@@ -1,5 +1,7 @@
 package model;
 
+import model.Validacion.DatoInvalidoException;
+
 public abstract class ServicioTuristico implements Registrable {
 
     private String nombre;
@@ -48,8 +50,8 @@ public abstract class ServicioTuristico implements Registrable {
         return guia;
     }
 
-    public void setGuia(String nombre, String telefono) {
-        guia = new Guia(nombre, telefono);
+    public void setGuia(String nombre) {
+        guia = new Guia(nombre);
     }
 
     public abstract String getTipo();
