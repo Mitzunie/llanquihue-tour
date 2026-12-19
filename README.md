@@ -9,7 +9,7 @@ Aplicación en Java Swing para registrar rutas gastronómicas, paseos lacustres 
 1. Con Git instalado, abre una terminal y ejecuta el siguiente comando.
 
 ```bash
-git clone --branch semana9 --single-branch https://github.com/Mitzunie/llanquihue-tour.git
+git clone -b semana9 https://github.com/Mitzunie/llanquihue-tour.git
 ```
 
 2. En IntelliJ IDEA, selecciona **File > Open** y abre la carpeta `llanquihue-tour`.
