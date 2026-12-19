@@ -4,9 +4,6 @@ import data.GestorServicios;
 import java.io.IOException;
 import model.ServicioTuristico;
 import model.DatoInvalidoException;
-import model.ExcursionCultural;
-import model.PaseoLacustre;
-import model.RutaGastronomica;
 
 import javax.swing.*;
 import java.awt.*;
@@ -52,9 +49,9 @@ public class Interfaz extends JPanel {
         todos.addActionListener(e -> mostrar(gestor.obtenerServicios()));
         cargarServicios();
 
-        ruta.addActionListener(e -> registrar("Ruta gastronómica", "Número de paradas"));
-        paseo.addActionListener(e -> registrar("Paseo lacustre", "Tipo de embarcación"));
-        excursion.addActionListener(e -> registrar("Excursión cultural", "Lugar histórico"));
+        ruta.addActionListener(e -> registrar("RUTA", ruta.getText(), "Número de paradas"));
+        paseo.addActionListener(e -> registrar("PASEO", paseo.getText(), "Tipo de embarcación"));
+        excursion.addActionListener(e -> registrar("EXCURSION", excursion.getText(), "Lugar histórico"));
     }
 
     private void mostrar(String texto) {
@@ -88,7 +85,7 @@ public class Interfaz extends JPanel {
     }
 
     // Los tres formularios comparten el nombre y la duración.
-    private void registrar(String tipo, String campo) {
+    private void registrar(String tipo, String titulo, String campo) {
         JTextField nombre = new JTextField(18);
         JTextField horas = new JTextField();
         JTextField detalle = new JTextField();
@@ -98,18 +95,14 @@ public class Interfaz extends JPanel {
                 "Nombre del guía (opcional)", guia, "Teléfono del guía", telefono};
         String[] opciones = {"Guardar", "Cancelar"};
 
-        while (JOptionPane.showOptionDialog(this, formulario, tipo,
+        while (JOptionPane.showOptionDialog(this, formulario, titulo,
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
                 null, opciones, opciones[0]) == 0) {
             String servicio = nombre.getText().trim();
             String dato = detalle.getText().trim();
             try {
                 int duracion = Integer.parseInt(horas.getText().trim());
-                ServicioTuristico nuevo = switch (tipo) {
-                    case "Ruta gastronómica" -> new RutaGastronomica(servicio, duracion, Integer.parseInt(dato));
-                    case "Paseo lacustre" -> new PaseoLacustre(servicio, duracion, dato);
-                    default -> new ExcursionCultural(servicio, duracion, dato);
-                };
+                ServicioTuristico nuevo = ServicioTuristico.crear(tipo, servicio, duracion, dato);
                 if (!guia.getText().isBlank() || !telefono.getText().isBlank()) {
                     nuevo.setGuia(guia.getText(), telefono.getText());
                 }

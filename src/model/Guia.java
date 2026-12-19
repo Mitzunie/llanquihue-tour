@@ -24,8 +24,17 @@ public class Guia {
 
     public void setTelefono(String telefono) {
         telefono = Validacion.texto(telefono);
-        if (!telefono.replace(" ", "").matches("[+]?[0-9]{7,15}")) {
+        String numero = telefono.replace(" ", "");
+        if (numero.startsWith("+")) {
+            numero = numero.substring(1);
+        }
+        if (numero.length() < 7 || numero.length() > 15) {
             throw new DatoInvalidoException("Ingresa un teléfono de 7 a 15 dígitos.");
+        }
+        for (int i = 0; i < numero.length(); i++) {
+            if (!Character.isDigit(numero.charAt(i))) {
+                throw new DatoInvalidoException("El teléfono debe contener números.");
+            }
         }
         this.telefono = telefono;
     }

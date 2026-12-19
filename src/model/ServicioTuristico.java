@@ -11,6 +11,20 @@ public abstract class ServicioTuristico implements Registrable {
         setDuracionHoras(duracionHoras);
     }
 
+    // El formulario y el archivo usan los mismos tipos de servicio.
+    public static ServicioTuristico crear(String tipo, String nombre, int horas, String detalle) {
+        switch (tipo) {
+            case "RUTA":
+                return new RutaGastronomica(nombre, horas, Integer.parseInt(detalle));
+            case "PASEO":
+                return new PaseoLacustre(nombre, horas, detalle);
+            case "EXCURSION":
+                return new ExcursionCultural(nombre, horas, detalle);
+            default:
+                throw new DatoInvalidoException("Tipo desconocido.");
+        }
+    }
+
     public String getNombre() {
         return nombre;
     }

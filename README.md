@@ -29,7 +29,7 @@ git clone -b semana9 https://github.com/Mitzunie/llanquihue-tour.git
 - En `model`, `ServicioTuristico` implementa `Registrable` y puede crear un objeto `Guia` con nombre y teléfono.
 - `RutaGastronomica`, `PaseoLacustre` y `ExcursionCultural` heredan de `ServicioTuristico`. Cada una agrega su propio dato a `mostrarResumen()`.
 - `Validacion` revisa los textos. Los setters y las validaciones usan `DatoInvalidoException` para avisar de errores.
-- En `data`, `GestorServicios` administra un `ArrayList<Registrable>`, busca y filtra. `LectorArchivo` convierte las líneas en objetos y `EscrituraArchivo` guarda los registros nuevos.
+- En `data`, `GestorServicios` administra un `ArrayList<Registrable>`, busca y filtra. `ArchivoServicios` lee y guarda los registros en el TXT. El formulario y el lector usan `ServicioTuristico.crear()` para construir cada objeto.
 - En `ui`, `Main` abre la ventana e `Interfaz` maneja los botones, los formularios y la lista.
 
 ## Archivo de datos

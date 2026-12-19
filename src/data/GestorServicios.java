@@ -6,15 +6,16 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 public class GestorServicios {
+    private final ArchivoServicios archivo = new ArchivoServicios();
     private ArrayList<Registrable> servicios = new ArrayList<>();
 
     public void cargarServicios() throws IOException {
-        servicios = new LectorArchivo().cargarServicios();
+        servicios = archivo.cargarServicios();
     }
 
     public void agregarEntidad(ServicioTuristico servicio) throws IOException {
         // Solo se actualiza la lista si se pudo guardar el servicio.
-        new EscrituraArchivo().guardarServicio(servicio);
+        archivo.guardarServicio(servicio);
         servicios.add(servicio);
     }
 
@@ -26,8 +27,9 @@ public class GestorServicios {
         StringBuilder lista = new StringBuilder();
         for (Registrable registro : servicios) {
             if (registro instanceof ServicioTuristico servicio) {
-                boolean coincide = servicio.getNombre().toLowerCase().contains(nombre.toLowerCase());
-                if (coincide && (tipo.isEmpty() || tipo.equals(servicio.getTipo()))) {
+                boolean coincideNombre = servicio.getNombre().toLowerCase().contains(nombre.toLowerCase());
+                boolean coincideTipo = tipo.isEmpty() || tipo.equals(servicio.getTipo());
+                if (coincideNombre && coincideTipo) {
                     lista.append(registro.mostrarResumen()).append("\n\n");
                 }
             }
