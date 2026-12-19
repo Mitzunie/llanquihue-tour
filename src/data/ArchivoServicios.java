@@ -30,17 +30,13 @@ public class ArchivoServicios {
 
     private ServicioTuristico convertir(String linea) {
         String[] datos = linea.split(";", -1);
-        // Los registros anteriores pueden tener un sexto campo.
+        // Solo se usan los cuatro primeros campos de los registros antiguos.
         if (datos.length < 4 || datos.length > 6) {
             throw new DatoInvalidoException("Registro incompleto.");
         }
         String tipo = datos[0].trim().toUpperCase();
         int horas = Integer.parseInt(datos[2].trim());
-        ServicioTuristico servicio = ServicioTuristico.crear(tipo, datos[1], horas, datos[3].trim());
-        if (datos.length >= 5) {
-            servicio.setGuia(datos[4]);
-        }
-        return servicio;
+        return ServicioTuristico.crear(tipo, datos[1], horas, datos[3].trim());
     }
 
     public void guardarServicio(ServicioTuristico servicio) throws IOException {
@@ -54,11 +50,6 @@ public class ArchivoServicios {
             linea = "EXCURSION;" + base + excursion.getLugarHistorico();
         } else {
             throw new DatoInvalidoException("Tipo desconocido.");
-        }
-
-        Guia guia = servicio.getGuia();
-        if (guia != null) {
-            linea += ";" + guia.getNombre();
         }
 
         String contenido = Files.readString(ARCHIVO);

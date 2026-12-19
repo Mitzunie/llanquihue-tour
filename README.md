@@ -19,22 +19,21 @@ git clone -b semana9 https://github.com/Mitzunie/llanquihue-tour.git
 ## Uso
 
 - Elige uno de los tres botones superiores para registrar un servicio. Ingresa el nombre, las horas y el dato propio de ese tipo de servicio.
-- El nombre del guía es opcional.
 - **Buscar** muestra los servicios cuyo nombre contiene el texto escrito.
 - **Filtrar por tipo** muestra solo la categoría elegida. **Ver todos** recupera la lista completa.
 - Al abrir el programa, se cargan automáticamente los servicios desde el archivo de texto.
 
 ## Clases principales
 
-- En `model`, `ServicioTuristico` implementa `Registrable` y puede crear un objeto `Guia` con su nombre.
+- En `model`, `ServicioTuristico` implementa `Registrable` y reúne el nombre y la duración de los servicios.
 - `RutaGastronomica`, `PaseoLacustre` y `ExcursionCultural` heredan de `ServicioTuristico`. Cada una agrega su propio dato a `mostrarResumen()`.
 - `Validacion` revisa los textos y contiene la excepción personalizada `DatoInvalidoException`.
-- En `data`, `GestorServicios` administra un `ArrayList<Registrable>`, busca y filtra. `ArchivoServicios` lee y guarda los registros en el TXT. El formulario y el lector usan `ServicioTuristico.crear()` para construir cada objeto.
+- En `data`, `GestorServicios` administra un `ArrayList<Registrable>`, busca y filtra. La composición se aplica en `GestorServicios`, que crea y mantiene su propio objeto `ArchivoServicios` para leer y guardar el TXT. El formulario y el lector usan `ServicioTuristico.crear()` para construir cada objeto.
 - En `ui`, `Main` abre la ventana e `Interfaz` maneja los botones, los formularios y la lista.
 
 ## Archivo de datos
 
-El archivo `src/datos/servicios.txt` incluye siete registros iniciales. Cada línea contiene el tipo, nombre, duración en horas y detalle del servicio. Si se asigna un guía, se agrega su nombre al final.
+El archivo `src/datos/servicios.txt` incluye siete registros iniciales. Cada línea contiene el tipo, nombre, duración en horas y detalle del servicio.
 
 ```text
 RUTA;Sabores de Puerto Varas;3;5

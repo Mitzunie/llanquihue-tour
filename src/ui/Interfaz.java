@@ -89,9 +89,7 @@ public class Interfaz extends JPanel {
         JTextField nombre = new JTextField(18);
         JTextField horas = new JTextField();
         JTextField detalle = new JTextField();
-        JTextField guia = new JTextField();
-        Object[] formulario = {"Nombre", nombre, "Duración en horas", horas, campo, detalle,
-                "Nombre del guía (opcional)", guia};
+        Object[] formulario = {"Nombre", nombre, "Duración en horas", horas, campo, detalle};
         String[] opciones = {"Guardar", "Cancelar"};
 
         while (JOptionPane.showOptionDialog(this, formulario, titulo,
@@ -102,9 +100,6 @@ public class Interfaz extends JPanel {
             try {
                 int duracion = Integer.parseInt(horas.getText().trim());
                 ServicioTuristico nuevo = ServicioTuristico.crear(tipo, servicio, duracion, dato);
-                if (!guia.getText().isBlank()) {
-                    nuevo.setGuia(guia.getText());
-                }
                 gestor.agregarEntidad(nuevo);
                 mostrar(gestor.obtenerServicios());
                 lista.setCaretPosition(lista.getDocument().getLength());

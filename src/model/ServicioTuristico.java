@@ -6,7 +6,6 @@ public abstract class ServicioTuristico implements Registrable {
 
     private String nombre;
     private int duracionHoras;
-    private Guia guia;
 
     public ServicioTuristico(String nombre, int duracionHoras) {
         setNombre(nombre);
@@ -46,23 +45,11 @@ public abstract class ServicioTuristico implements Registrable {
         this.duracionHoras = duracionHoras;
     }
 
-    public Guia getGuia() {
-        return guia;
-    }
-
-    public void setGuia(String nombre) {
-        guia = new Guia(nombre);
-    }
-
     public abstract String getTipo();
 
     @Override
     public String mostrarResumen() {
-        String resumen = getTipo() + " - " + nombre + " | Duración: " + duracionHoras + " h";
-        if (guia != null) {
-            resumen += " | Guía: " + guia;
-        }
-        return resumen;
+        return getTipo() + " - " + nombre + " | Duración: " + duracionHoras + " h";
     }
 
     @Override
